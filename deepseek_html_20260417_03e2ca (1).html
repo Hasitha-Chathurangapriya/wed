@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Sakunthala & Hasitha | Eternal Union - Wedding Invitation</title>
+    <!-- Google Fonts for elegant typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:opsz,wght@14..32,300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Leaflet CSS for open-source maps (lightweight) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- GSAP for advanced animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ---------- LOADING SCREEN WITH ADVANCED ANIMATION ---------- */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2c1810 0%, #3d2a1c 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 2rem;
+            transition: opacity 1.2s ease, visibility 1.2s ease;
+        }
+        .loader-flower {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            animation: rotateFlower 2s ease-in-out infinite;
+        }
+        .loader-flower i {
+            position: absolute;
+            font-size: 2.2rem;
+            color: #e8c9a0;
+            filter: drop-shadow(0 0 8px rgba(232, 201, 160, 0.6));
+        }
+        .loader-flower i:nth-child(1) { top: 0; left: 50%; transform: translateX(-50%); }
+        .loader-flower i:nth-child(2) { top: 50%; right: 0; transform: translateY(-50%); }
+        .loader-flower i:nth-child(3) { bottom: 0; left: 50%; transform: translateX(-50%); }
+        .loader-flower i:nth-child(4) { top: 50%; left: 0; transform: translateY(-50%); }
+        .loader-flower i:nth-child(5) { top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.8rem; color: #f0cf9e; }
+        @keyframes rotateFlower {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .loader-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            letter-spacing: 4px;
+            color: #f5e2c1;
+            text-align: center;
+            padding: 0 20px;
+            animation: pulseGlow 1.5s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.6; text-shadow: 0 0 0px #f5e2c1; }
+            50% { opacity: 1; text-shadow: 0 0 20px #f5e2c1; }
+        }
+        .loader-sub {
+            color: #d4b48c;
+            font-size: 0.85rem;
+            animation: fadeUpDown 1s infinite;
+        }
+        @keyframes fadeUpDown {
+            0%, 100% { transform: translateY(0); opacity: 0.6; }
+            50% { transform: translateY(-8px); opacity: 1; }
+        }
+        .hidden-loading {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fdf4e8 0%, #f7e8da 100%);
+            font-family: 'Inter', sans-serif;
+            color: #3e2a21;
+            line-height: 1.5;
+            padding: 1rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* floating particles background */
+        .particle-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            background: rgba(210, 150, 90, 0.25);
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+        }
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* main card - FULLY RESPONSIVE */
+        .invitation-card {
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+            background: #fffef7;
+            border-radius: 48px 32px 48px 32px;
+            box-shadow: 0 30px 50px rgba(60, 35, 20, 0.2), 0 10px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            transform: scale(0.95) translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .invitation-card.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .card-inner {
+            padding: 1.8rem 1.5rem 2rem;
+            position: relative;
+            background: radial-gradient(circle at 20% 30%, rgba(255,245,235,0.5) 0%, rgba(255,250,240,0.95) 100%);
+        }
+
+        /* responsive padding */
+        @media (min-width: 600px) {
+            .card-inner {
+                padding: 2.2rem 2.2rem 2.5rem;
+            }
+        }
+
+        .card-inner::before {
+            content: "❦";
+            font-size: 80px;
+            color: #e8cfb0;
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            opacity: 0.2;
+            pointer-events: none;
+            animation: gentleFade 4s ease-in-out infinite;
+        }
+        @keyframes gentleFade {
+            0%, 100% { opacity: 0.15; transform: rotate(5deg); }
+            50% { opacity: 0.3; transform: rotate(10deg); }
+        }
+
+        .ornament-top {
+            text-align: center;
+            font-size: 1.6rem;
+            letter-spacing: 8px;
+            color: #c3a071;
+            margin-bottom: 0.5rem;
+            animation: sway 3s ease-in-out infinite;
+        }
+        @keyframes sway {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(3deg); }
+        }
+        @media (min-width: 600px) {
+            .ornament-top { font-size: 2rem; letter-spacing: 12px; }
+        }
+
+        .save-date-badge {
+            background: linear-gradient(120deg, #f5e6d3, #f7eadd);
+            display: inline-block;
+            padding: 0.4rem 1.5rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #a57248;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            border: 1px solid #eedbc8;
+        }
+        @media (min-width: 600px) {
+            .save-date-badge { padding: 0.5rem 2rem; font-size: 0.85rem; margin-bottom: 1.2rem; }
+        }
+
+        .names {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #7a4c2c;
+            line-height: 1.2;
+            text-align: center;
+            margin-bottom: 0.8rem;
+            letter-spacing: -0.5px;
+        }
+        .names span {
+            font-size: 1.6rem;
+            font-weight: 400;
+            color: #c2824a;
+            margin: 0 4px;
+        }
+        @media (min-width: 500px) {
+            .names { font-size: 3.2rem; }
+            .names span { font-size: 2rem; }
+        }
+        @media (min-width: 600px) {
+            .names { font-size: 4rem; }
+            .names span { font-size: 2.5rem; margin: 0 8px; }
+        }
+
+        .daughter-line {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #8d6b48;
+            border-top: 1px solid #eedbc8;
+            border-bottom: 1px solid #eedbc8;
+            display: inline-block;
+            width: auto;
+            padding: 0.4rem 1rem;
+            margin: 0 auto 0.8rem;
+            background: #fffaf3;
+            border-radius: 60px;
+        }
+        @media (min-width: 600px) {
+            .daughter-line { font-size: 1rem; padding: 0.6rem 1.5rem; margin-bottom: 1rem; }
+        }
+
+        .parents {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #5f3f28;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+        @media (min-width: 600px) {
+            .parents { font-size: 1.2rem; margin-bottom: 2rem; }
+        }
+
+        .invite-request {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 400;
+            font-family: 'Cormorant Garamond', serif;
+            color: #6e4c2e;
+            background: #fef5ea;
+            padding: 0.6rem 1rem;
+            border-radius: 80px;
+            width: 90%;
+            margin: 1rem auto 1.5rem;
+        }
+        @media (min-width: 600px) {
+            .invite-request { font-size: 1.45rem; width: 85%; padding: 0.9rem 1rem; margin: 1.2rem auto 1.8rem; }
+        }
+
+        .date-details {
+            background: linear-gradient(135deg, #faf1e6, #fef5ec);
+            border-radius: 40px;
+            padding: 1.2rem 0.8rem;
+            margin: 1.2rem 0;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        @media (min-width: 600px) {
+            .date-details { border-radius: 48px; padding: 1.6rem 1rem; margin: 1.8rem 0; }
+        }
+        .day-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #b2602e;
+        }
+        @media (min-width: 600px) { .day-name { font-size: 1.4rem; } }
+        .full-date {
+            font-size: 1.8rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 800;
+            color: #3e2a1c;
+            margin: 0.2rem 0;
+        }
+        @media (min-width: 600px) { .full-date { font-size: 3rem; } }
+        .time-range {
+            font-size: 0.85rem;
+            background: #ffffffdb;
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+        }
+        @media (min-width: 600px) { .time-range { font-size: 1.1rem; padding: 0.4rem 1.3rem; } }
+        .poruwa {
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #e7d5c0;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            margin-top: 8px;
+        }
+        @media (min-width: 600px) { .poruwa { font-size: 1rem; padding: 0.3rem 1.2rem; margin-top: 12px; } }
+
+        .venue {
+            text-align: center;
+            margin: 0.8rem 0 0.5rem;
+        }
+        .venue-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            color: #7a522f;
+        }
+        @media (min-width: 600px) { .venue-name { font-size: 1.8rem; } }
+        .venue-address {
+            font-size: 0.8rem;
+            color: #7a624b;
+        }
+        @media (min-width: 600px) { .venue-address { font-size: 0.95rem; } }
+
+        .map-container {
+            margin: 1rem 0 0.8rem;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            height: 200px;
+        }
+        @media (min-width: 600px) { .map-container { height: 240px; border-radius: 32px; } }
+        #map { height: 100%; width: 100%; }
+
+        .btn-map {
+            background: #f1e2d2;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 0.75rem;
+            color: #7a4f2e;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 0 4px;
+        }
+        @media (min-width: 600px) {
+            .btn-map { padding: 10px 20px; font-size: 0.9rem; margin: 0 5px; }
+        }
+        .btn-map i { margin-right: 5px; }
+
+        .countdown-wrapper {
+            background: linear-gradient(95deg, #f3e7db, #faf0e6);
+            border-radius: 60px;
+            padding: 8px 12px;
+            margin: 1rem 0;
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        @media (min-width: 600px) { .countdown-wrapper { gap: 1.2rem; padding: 12px 16px; } }
+        .countdown-item {
+            background: #fffaf3;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+        @media (min-width: 600px) { .countdown-item { padding: 6px 16px; } }
+        .countdown-number {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #9b5e2c;
+        }
+        @media (min-width: 600px) { .countdown-number { font-size: 1.4rem; } }
+
+        .rsvp-section {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1.5rem 0 1rem;
+        }
+        @media (min-width: 600px) { .rsvp-section { gap: 2rem; margin: 1.8rem 0 1rem; } }
+        .rsvp-card {
+            background: white;
+            border-radius: 50px;
+            padding: 0.6rem 1rem;
+            min-width: 150px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #f0dfce;
+        }
+        @media (min-width: 600px) { .rsvp-card { padding: 0.8rem 1.6rem; min-width: 190px; } }
+        .rsvp-card .phone {
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: monospace;
+            color: #2c4b3e;
+            margin-top: 4px;
+        }
+        @media (min-width: 600px) { .rsvp-card .phone { font-size: 1.05rem; margin-top: 6px; } }
+        .rsvp-card small { font-size: 0.65rem; display: block; margin-top: 4px; }
+        @media (min-width: 600px) { .rsvp-card small { font-size: 0.7rem; } }
+
+        .music-player {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 0.8rem 0;
+            flex-wrap: wrap;
+        }
+        .music-btn {
+            background: linear-gradient(145deg, #f3e7db, #f5eadf);
+            border: none;
+            padding: 7px 16px;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 0.75rem;
+            color: #8b5a36;
+            cursor: pointer;
+        }
+        @media (min-width: 600px) {
+            .music-btn { padding: 10px 24px; font-size: 0.9rem; }
+        }
+        .floral-icon {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #e2c3a3;
+            margin: 0.8rem 0 0;
+        }
+        @media (min-width: 600px) { .floral-icon { font-size: 1.8rem; margin: 1rem 0 0; } }
+        footer {
+            text-align: center;
+            font-size: 0.65rem;
+            margin-top: 1.2rem;
+            color: #c5aa8b;
+        }
+        @media (min-width: 600px) { footer { font-size: 0.75rem; margin-top: 1.8rem; } }
+        
+        .custom-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e2b;
+            color: #fef3e2;
+            padding: 10px 20px;
+            border-radius: 50px;
+            z-index: 3000;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-align: center;
+            white-space: nowrap;
+            max-width: 90%;
+            white-space: normal;
+            word-break: break-word;
+        }
+        @media (min-width: 600px) { .custom-toast { padding: 12px 28px; font-size: 0.9rem; bottom: 30px; } }
+        
+        @keyframes floatHeart {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+            100% { transform: translateY(-100vh) rotate(25deg); opacity: 0; }
+        }
+        @keyframes heartbeat {
+            0% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.7; }
+        }
+        i.fa-heart {
+            animation: heartbeat 1.4s infinite;
+        }
+    </style>
+</head>
+<body>
+
+<div class="particle-bg" id="particleBg"></div>
+<div class="loading-screen" id="loadingScreen">
+    <div class="loader-flower">
+        <i class="fas fa-leaf"></i><i class="fas fa-leaf"></i>
+        <i class="fas fa-leaf"></i><i class="fas fa-leaf"></i>
+        <i class="fas fa-heart"></i>
+    </div>
+    <div class="loader-text">SAKUNTHALA ❤ HASITHA</div>
+    <div class="loader-sub">crafting forever moments...</div>
+</div>
+
+<div class="invitation-card" id="invitationCard">
+    <div class="card-inner">
+        <div class="ornament-top">
+            <i class="fas fa-feather-alt"></i> <i class="fas fa-infinity"></i> <i class="fas fa-feather-alt"></i>
+        </div>
+        <div style="text-align: center;">
+            <div class="save-date-badge"><i class="far fa-calendar-check"></i> Save The Date</div>
+        </div>
+        <div class="names">Sakunthala <span>&</span> Hasitha</div>
+        <div style="text-align: center;">
+            <div class="daughter-line"><i class="fas fa-heart"></i> Loving daughter of</div>
+            <div class="parents"><strong>Mr. Nimal Gunathilaka</strong> & <strong>Mrs. Ashoka Nimal Kanthi</strong></div>
+        </div>
+        <div class="invite-request">✧ Request the honour of You & Your Family ✧</div>
+
+        <div class="date-details" id="dateBlock">
+            <div class="day-name"><i class="fas fa-calendar-alt"></i> THURSDAY</div>
+            <div class="full-date">JUNE 04, 2026</div>
+            <div class="time-range"><i class="far fa-clock"></i> 08.30 A.M. – 03.30 P.M.</div>
+            <div class="poruwa"><i class="fas fa-ring"></i> Poruwa ceremony at 08.58 A.M.</div>
+        </div>
+
+        <div class="countdown-wrapper">
+            <div class="countdown-item"><span class="countdown-number" id="days">00</span> <span>days</span></div>
+            <div class="countdown-item"><span class="countdown-number" id="hours">00</span> <span>hrs</span></div>
+            <div class="countdown-item"><span class="countdown-number" id="minutes">00</span> <span>mins</span></div>
+            <div class="countdown-item"><span class="countdown-number" id="seconds">00</span> <span>secs</span></div>
+        </div>
+
+        <div class="venue">
+            <i class="fas fa-map-pin"></i>
+            <div class="venue-name">EGODAWATTHA HILLSIDE</div>
+            <div class="venue-address">Annasiwattha, Mirigama, Sri Lanka</div>
+        </div>
+
+        <div class="map-container"><div id="map"></div></div>
+        <div style="display: flex; justify-content: center; gap: 10px; margin: 8px 0 5px; flex-wrap: wrap;">
+            <button class="btn-map" id="openGoogleMapsBtn"><i class="fab fa-google"></i> Open in Maps</button>
+            <button class="btn-map" id="openDirectionsBtn"><i class="fas fa-directions"></i> Directions</button>
+        </div>
+
+        <div class="music-player">
+            <button class="music-btn" id="musicToggleBtn"><i class="fas fa-play-circle"></i> Romantic Melody</button>
+            <button class="music-btn" id="shareInviteBtn"><i class="fas fa-share-alt"></i> Share</button>
+        </div>
+        <audio id="weddingAudio" loop preload="none">
+            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+        </audio>
+
+        <div class="rsvp-section">
+            <div class="rsvp-card" id="rsvpHasitha" data-phone="+94 72 012 3910">
+                <i class="fas fa-user-check"></i> HASITHA
+                <div class="phone">+94 72 012 3910</div>
+                <small><i class="far fa-copy"></i> tap to copy</small>
+            </div>
+            <div class="rsvp-card" id="rsvpSakunthala" data-phone="+94 71 745 3537">
+                <i class="fas fa-user-check"></i> SAKUNTHALA
+                <div class="phone">+94 71 745 3537</div>
+                <small><i class="far fa-copy"></i> tap to copy</small>
+            </div>
+        </div>
+        <div class="floral-icon"><i class="fas fa-dove"></i> <i class="fas fa-heart"></i> <i class="fas fa-dove"></i></div>
+        <footer>✦ Blessed Union · Please join us ✦</footer>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    (function() {
+        // LOADING SCREEN
+        const loadingScreen = document.getElementById('loadingScreen');
+        const invitationCard = document.getElementById('invitationCard');
+        
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden-loading');
+                invitationCard.classList.add('visible');
+                gsap.fromTo('.invitation-card .card-inner > *', 
+                    { opacity: 0, y: 30, stagger: 0.04 },
+                    { opacity: 1, y: 0, duration: 0.7, ease: "back.out(0.5)", stagger: 0.05, delay: 0.2 }
+                );
+                setTimeout(() => { loadingScreen.style.display = 'none'; }, 1000);
+            }, 1600);
+        });
+
+        // Particles background
+        function createParticles() {
+            const container = document.getElementById('particleBg');
+            for(let i=0; i<50; i++) {
+                const p = document.createElement('div');
+                p.classList.add('particle');
+                const size = Math.random() * 7 + 2;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = Math.random() * 12 + 7 + 's';
+                p.style.animationDelay = Math.random() * 8 + 's';
+                p.style.background = `rgba(200, 140, 80, ${Math.random() * 0.3})`;
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        // Countdown
+        const weddingDate = new Date(2026, 5, 4, 8, 58, 0);
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const dist = weddingDate.getTime() - now;
+            if(dist < 0) { 
+                ['days','hours','minutes','seconds'].forEach(id => document.getElementById(id).innerText='00');
+                return;
+            }
+            document.getElementById('days').innerText = Math.floor(dist/(1000*60*60*24)).toString().padStart(2,'0');
+            document.getElementById('hours').innerText = Math.floor((dist%(86400000))/3600000).toString().padStart(2,'0');
+            document.getElementById('minutes').innerText = Math.floor((dist%3600000)/60000).toString().padStart(2,'0');
+            document.getElementById('seconds').innerText = Math.floor((dist%60000)/1000).toString().padStart(2,'0');
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // Map (Leaflet)
+        const venueLat = 7.2415, venueLng = 80.1312;
+        const map = L.map('map').setView([venueLat, venueLng], 16);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap & CartoDB' }).addTo(map);
+        L.marker([venueLat, venueLng]).addTo(map).bindPopup('<b>💒 Egodawattha Hillside</b><br>Wedding Venue').openPopup();
+        
+        function openGMaps() { window.open(`https://www.google.com/maps/search/?api=1&query=${venueLat},${venueLng}`, '_blank'); }
+        function getDirections() { window.open(`https://www.google.com/maps/dir/?api=1&destination=${venueLat},${venueLng}`, '_blank'); }
+        document.getElementById('openGoogleMapsBtn').addEventListener('click', openGMaps);
+        document.getElementById('openDirectionsBtn').addEventListener('click', getDirections);
+        setTimeout(() => map.invalidateSize(), 400);
+        window.addEventListener('resize', () => map.invalidateSize());
+
+        // Toast & Copy
+        function showToast(msg) {
+            let t = document.querySelector('.custom-toast');
+            if(t) t.remove();
+            const toast = document.createElement('div');
+            toast.className = 'custom-toast';
+            toast.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+        function copyNumber(phone, name) {
+            navigator.clipboard.writeText(phone).then(() => showToast(`${name}'s number copied`)).catch(() => {
+                const ta = document.createElement('textarea'); ta.value = phone; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+                showToast(`${name}'s number copied`);
+            });
+        }
+        document.getElementById('rsvpHasitha').addEventListener('click', () => copyNumber('+94 72 012 3910', 'Hasitha'));
+        document.getElementById('rsvpSakunthala').addEventListener('click', () => copyNumber('+94 71 745 3537', 'Sakunthala'));
+
+        // Music
+        const audio = document.getElementById('weddingAudio');
+        const musicBtn = document.getElementById('musicToggleBtn');
+        let isPlaying = false;
+        musicBtn.addEventListener('click', () => {
+            if(!isPlaying) {
+                audio.play().catch(() => showToast('🎵 Tap again to play melody'));
+                isPlaying = true;
+                musicBtn.innerHTML = '<i class="fas fa-pause-circle"></i> Pause Melody';
+            } else {
+                audio.pause();
+                isPlaying = false;
+                musicBtn.innerHTML = '<i class="fas fa-play-circle"></i> Romantic Melody';
+            }
+        });
+
+        // Share
+        document.getElementById('shareInviteBtn').addEventListener('click', () => {
+            if(navigator.share) navigator.share({ title: 'Wedding Invitation', text: 'Sakunthala & Hasitha invite you!', url: window.location.href });
+            else copyNumber(window.location.href, 'Invitation Link');
+        });
+
+        // Floating hearts
+        setInterval(() => {
+            const heart = document.createElement('i');
+            heart.classList.add('fas', 'fa-heart');
+            heart.style.position = 'fixed';
+            heart.style.bottom = '-30px';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.fontSize = Math.random() * 16 + 12 + 'px';
+            heart.style.color = `rgba(210, 120, 70, ${Math.random() * 0.6 + 0.2})`;
+            heart.style.zIndex = '1000';
+            heart.style.pointerEvents = 'none';
+            heart.style.animation = 'floatHeart 5s linear forwards';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }, 3000);
+
+        // GSAP subtle 3D on card for desktop but safe for mobile
+        if(window.innerWidth > 768) {
+            const card = document.querySelector('.invitation-card');
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                gsap.to(card, { rotationY: x * 3, rotationX: y * -2, duration: 0.5, ease: "power2.out", transformPerspective: 800 });
+            });
+            card.addEventListener('mouseleave', () => gsap.to(card, { rotationY: 0, rotationX: 0, duration: 0.6 }));
+        }
+        
+        document.getElementById('dateBlock').addEventListener('click', () => {
+            gsap.to('#dateBlock', { scale: 1.02, duration: 0.2, yoyo: true, repeat: 1 });
+        });
+    })();
+</script>
+</body>
+</html>
